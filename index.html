@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FlowLedger — Premium Personal Finance & Expense Tracker Dashboard with interactive analytics, category insights, and instant LocalStorage persistence." />
+  <title>FlowLedger — Premium Expense Tracker Dashboard</title>
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M10 23l5.5-6 4.5 4 6-8' stroke='%23fff' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='26' cy='13' r='2.2' fill='%23fff'/%3E%3C/svg%3E" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated Ambient Gradient Background -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="FlowLedger Home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="55%" stop-color="#8b5cf6" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#brandGrad)" />
+              <path d="M9.5 23.5L15.5 17L20 21L26.5 12.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="26.5" cy="12.5" r="2.2" fill="white" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FlowLedger</span>
+            <span class="brand-tagline">Finance Analytics</span>
+          </div>
+        </a>
+
+        <!-- Global Period Filters & Actions -->
+        <div class="header-controls">
+          <div class="period-filters" role="group" aria-label="Date period filter">
+            <div class="select-wrap select-compact">
+              <label for="yearFilter" class="sr-only">Filter by year</label>
+              <select id="yearFilter" class="control-select" aria-label="Filter by year">
+                <option value="all">All Years</option>
+              </select>
+            </div>
+            <div class="select-wrap select-compact">
+              <label for="monthFilter" class="sr-only">Filter by month</label>
+              <select id="monthFilter" class="control-select" aria-label="Filter by month">
+                <option value="all">All Months</option>
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" id="exportCsvBtn" class="btn btn-ghost" title="Export visible transactions to CSV">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span class="btn-label">Export CSV</span>
+            </button>
+
+            <button type="button" id="clearAllBtn" class="btn btn-ghost btn-ghost-danger" title="Clear all saved transactions">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              </svg>
+              <span class="btn-label">Clear</span>
+            </button>
+
+            <button type="button" id="themeToggleBtn" class="btn btn-icon-only" aria-label="Switch to light mode" title="Toggle Light/Dark Mode">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+
+            <button type="button" id="addTransactionBtn" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add Transaction</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main id="top" class="dashboard-main">
+      <!-- Page Hero / Context Bar -->
+      <section class="page-intro" aria-label="Dashboard overview header">
+        <div class="intro-left">
+          <h1 class="page-title">Financial Overview</h1>
+          <p class="page-subtitle" id="periodContextText">Showing all transactions</p>
+        </div>
+        <div class="intro-right">
+          <span class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            Auto-saved locally
+          </span>
+        </div>
+      </section>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Financial summary metrics">
+        <!-- Total Balance -->
+        <article class="kpi-card kpi-balance" data-animate="0">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Total Balance</span>
+            <div class="kpi-icon-badge kpi-icon-indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+                <circle cx="17" cy="14.5" r="1.2" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="totalBalanceValue">₹0.00</div>
+          <div class="kpi-meta">
+            <span class="kpi-pill" id="balanceStatusBadge">Available</span>
+            <span class="kpi-subtext" id="balanceSubtext">Net cashflow</span>
+          </div>
+        </article>
+
+        <!-- Total Income -->
+        <article class="kpi-card kpi-income" data-animate="1">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Total Income</span>
+            <div class="kpi-icon-badge kpi-icon-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="totalIncomeValue">₹0.00</div>
+          <div class="kpi-meta">
+            <span class="kpi-pill kpi-pill-income" id="incomeCountBadge">0 entries</span>
+            <span class="kpi-subtext" id="incomeSubtext">Inflows</span>
+          </div>
+        </article>
+
+        <!-- Total Expenses -->
+        <article class="kpi-card kpi-expense" data-animate="2">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Total Expenses</span>
+            <div class="kpi-icon-badge kpi-icon-rose" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="7" x2="17" y2="17" />
+                <polyline points="17 7 17 17 7 17" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="totalExpenseValue">₹0.00</div>
+          <div class="kpi-meta">
+            <span class="kpi-pill kpi-pill-expense" id="expenseCountBadge">0 entries</span>
+            <span class="kpi-subtext" id="expenseSubtext">Outflows</span>
+          </div>
+        </article>
+
+        <!-- Monthly Savings -->
+        <article class="kpi-card kpi-savings" data-animate="3">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Monthly Savings</span>
+            <div class="kpi-icon-badge kpi-icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 4h12M6 9h12M9 4c3 0 5.5 2 5.5 5s-2.5 5-5.5 5H6l8.5 7" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="monthlySavingsValue">₹0.00</div>
+          <div class="kpi-meta">
+            <span class="kpi-pill kpi-pill-cyan" id="savingsRateBadge">0% saved</span>
+            <span class="kpi-subtext" id="savingsSubtext">Current month</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Analytics Charts Section -->
+      <section class="charts-grid" aria-label="Visual financial analytics">
+        <!-- Monthly Expense Overview Chart -->
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Expense Overview</h2>
+              <p class="card-subtitle" id="expenseChartSubtitle">Monthly spending trend</p>
+            </div>
+            <div class="chart-badge" id="expenseChartPeak">Peak: ₹0.00</div>
+          </div>
+          <div class="chart-stage">
+            <canvas id="monthlyExpenseChart" aria-label="Monthly expense overview bar chart" role="img"></canvas>
+            <div id="expenseChartTooltip" class="chart-tooltip" role="status" aria-hidden="true"></div>
+            <div id="expenseChartEmpty" class="chart-empty hidden">
+              <svg viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="16" y="48" width="16" height="28" rx="4" fill="currentColor" opacity="0.16" />
+                <rect x="42" y="34" width="16" height="42" rx="4" fill="currentColor" opacity="0.24" />
+                <rect x="68" y="22" width="16" height="54" rx="4" fill="currentColor" opacity="0.18" />
+                <rect x="94" y="40" width="16" height="36" rx="4" fill="currentColor" opacity="0.12" />
+                <line x1="10" y1="78" x2="114" y2="78" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <p>No expense data for this period</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Income vs Expense Chart -->
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Income vs Expense</h2>
+              <p class="card-subtitle" id="comparisonChartSubtitle">Cashflow comparison</p>
+            </div>
+            <div class="chart-legend" aria-label="Chart legend">
+              <span class="legend-item">
+                <span class="legend-dot legend-income" aria-hidden="true"></span>
+                Income
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot legend-expense" aria-hidden="true"></span>
+                Expense
+              </span>
+            </div>
+          </div>
+          <div class="chart-stage">
+            <canvas id="incomeExpenseChart" aria-label="Income versus expense comparison chart" role="img"></canvas>
+            <div id="comparisonChartTooltip" class="chart-tooltip" role="status" aria-hidden="true"></div>
+            <div id="comparisonChartEmpty" class="chart-empty hidden">
+              <svg viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="48" cy="45" r="22" stroke="currentColor" stroke-opacity="0.18" stroke-width="6" />
+                <circle cx="72" cy="45" r="22" stroke="currentColor" stroke-opacity="0.26" stroke-width="6" />
+              </svg>
+              <p>No income or expense activity yet</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Workspace Grid: Sidebar Insights + Full Transaction History -->
+      <section class="workspace-grid" aria-label="Transactions and category insights">
+        <!-- Left Column: Recent Transactions & Category Breakdown -->
+        <aside class="workspace-sidebar">
+          <!-- Recent Transactions -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Transactions</h2>
+                <p class="card-subtitle">Latest activity</p>
+              </div>
+              <a href="#historySection" class="text-link">View all</a>
+            </div>
+            <div id="recentTransactionsList" class="recent-list"></div>
+          </article>
+
+          <!-- Spending by Category -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Category Breakdown</h2>
+                <p class="card-subtitle" id="categoryBreakdownSubtitle">Expense distribution</p>
+              </div>
+            </div>
+            <div id="categoryBreakdownList" class="category-breakdown"></div>
+          </article>
+        </aside>
+
+        <!-- Right Column: Full Transaction History & Search/Filter -->
+        <article id="historySection" class="card history-card">
+          <div class="card-header history-header">
+            <div class="history-title-group">
+              <h2 class="card-title">Transaction History</h2>
+              <span class="count-badge" id="filteredCountBadge">0</span>
+            </div>
+            <div class="history-quick-actions">
+              <button type="button" id="loadDemoDataBtn" class="btn btn-subtle" title="Populate sample transactions">
+                Load Demo Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Toolbar -->
+          <div class="filter-toolbar" role="search" aria-label="Search and filter transactions">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="searchInput" class="sr-only">Search transactions</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search by title or category..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-controls">
+              <div class="type-filter-pills" role="group" aria-label="Filter by transaction type">
+                <button type="button" class="pill-btn active" data-type-filter="all">All</button>
+                <button type="button" class="pill-btn" data-type-filter="income">Income</button>
+                <button type="button" class="pill-btn" data-type-filter="expense">Expense</button>
+              </div>
+
+              <div class="select-wrap">
+                <label for="categoryFilter" class="sr-only">Filter by category</label>
+                <select id="categoryFilter" class="control-select" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <div class="select-wrap">
+                <label for="sortFilter" class="sr-only">Sort transactions</label>
+                <select id="sortFilter" class="control-select" aria-label="Sort transactions">
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="amount-desc">Highest Amount</option>
+                  <option value="amount-asc">Lowest Amount</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction List -->
+          <div id="transactionList" class="transaction-list" role="list"></div>
+
+          <!-- Empty State Illustration -->
+          <div id="historyEmptyState" class="empty-state hidden">
+            <div class="empty-illustration" aria-hidden="true">
+              <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="emptyCardGrad" x1="30" y1="20" x2="150" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.14" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="90" cy="122" rx="58" ry="8" fill="currentColor" opacity="0.08" />
+                <rect x="34" y="24" width="112" height="82" rx="14" fill="url(#emptyCardGrad)" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5" />
+                <rect x="48" y="40" width="46" height="8" rx="4" fill="currentColor" opacity="0.25" />
+                <rect x="48" y="56" width="84" height="6" rx="3" fill="currentColor" opacity="0.14" />
+                <rect x="48" y="69" width="68" height="6" rx="3" fill="currentColor" opacity="0.14" />
+                <rect x="48" y="82" width="52" height="6" rx="3" fill="currentColor" opacity="0.14" />
+                <circle cx="132" cy="86" r="20" fill="#6366f1" fill-opacity="0.18" stroke="#6366f1" stroke-width="2" />
+                <path d="M132 78v16M124 86h16" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3 class="empty-title" id="emptyStateTitle">No transactions yet</h3>
+            <p class="empty-desc" id="emptyStateDesc">
+              Add your first income or expense transaction to unlock live insights and visual charts.
+            </p>
+            <div class="empty-actions" id="emptyStateActions">
+              <button type="button" id="emptyAddBtn" class="btn btn-primary">Add Transaction</button>
+              <button type="button" id="emptyDemoBtn" class="btn btn-ghost">Load Sample Data</button>
+              <button type="button" id="emptyResetFiltersBtn" class="btn btn-ghost hidden">Reset Filters</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <p class="footer-credit">Designed &amp; Developed by <strong>Mohd Tanveer</strong></p>
+        <p class="footer-note">FlowLedger · Local-First Finance Dashboard</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div id="transactionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" class="modal-title">Add Transaction</h2>
+          <p id="modalSubtitle" class="modal-subtitle">Record a new income or expense entry</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="btn-close" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="transactionForm" class="modal-form" novalidate>
+        <input type="hidden" id="transactionId" value="" />
+
+        <!-- Type Switcher -->
+        <div class="form-group">
+          <span class="form-label">Transaction Type</span>
+          <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+            <button type="button" class="type-option active" data-type="expense" aria-pressed="true">
+              <span class="type-dot type-dot-expense" aria-hidden="true"></span>
+              Expense
+            </button>
+            <button type="button" class="type-option" data-type="income" aria-pressed="false">
+              <span class="type-dot type-dot-income" aria-hidden="true"></span>
+              Income
+            </button>
+          </div>
+          <input type="hidden" id="transactionType" value="expense" />
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="transactionTitle" class="form-label">Title</label>
+          <input
+            type="text"
+            id="transactionTitle"
+            class="form-input"
+            placeholder="e.g., Grocery shopping, Monthly salary..."
+            maxlength="80"
+            required
+          />
+          <span class="form-error" id="titleError" role="alert"></span>
+        </div>
+
+        <!-- Amount & Date Row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="transactionAmount" class="form-label">Amount (INR)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix" aria-hidden="true">₹</span>
+              <input
+                type="number"
+                id="transactionAmount"
+                class="form-input has-prefix"
+                placeholder="0.00"
+                min="0.01"
+                step="0.01"
+                required
+              />
+            </div>
+            <span class="form-error" id="amountError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="transactionDate" class="form-label">Date</label>
+            <input
+              type="date"
+              id="transactionDate"
+              class="form-input"
+              required
+            />
+            <span class="form-error" id="dateError" role="alert"></span>
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label for="transactionCategory" class="form-label">Category</label>
+          <div class="select-wrap">
+            <select id="transactionCategory" class="form-input control-select" required></select>
+          </div>
+          <span class="form-error" id="categoryError" role="alert"></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveTransactionBtn" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Delete Single or Clear All) -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="confirm-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <h2 id="confirmTitle" class="confirm-title">Delete Transaction?</h2>
+      <p id="confirmDesc" class="confirm-desc">This action cannot be undone.</p>
+      <div id="confirmPreview" class="confirm-preview hidden"></div>
+      <div class="modal-footer confirm-footer">
+        <button type="button" id="confirmCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmProceedBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Application Scripts -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
